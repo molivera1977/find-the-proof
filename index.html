@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find The Proof: Looking for Supporting Details and Evidence</title>
+  <!-- Same fonts as the QPS Literacy Hub (Marcos 10/16): Lexend for buttons and headings,
+       Andika (letters shaped for beginning readers) for everything a student reads -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=ftp1" />
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ══════════════════════════════════════════
+     START SCREEN
+══════════════════════════════════════════ -->
+<div class="container">
+  <h1>🔎 Find The Proof</h1>
+  <p class="welcome-sub">Looking for Supporting Details and Evidence</p>
+
+  <div id="start-screen">
+
+    <!-- WELCOME PANEL -->
+    <div id="welcome-panel">
+      <div class="cover-flex">
+        <div class="ip-cover" role="img" aria-label="Read the passage, test each sentence, find the proof">
+          <div class="ip-tile ip-tile-f"><span>📰</span><small>Read the passage</small></div>
+          <div class="ip-tile-op" aria-hidden="true">→</div>
+          <div class="ip-tile ip-tile-k"><span>🔎</span><small>Test each sentence</small></div>
+          <div class="ip-tile-op" aria-hidden="true">→</div>
+          <div class="ip-tile ip-tile-c"><span>✅</span><small>Find the proof</small></div>
+        </div>
+        <div class="welcome-hero-text">
+          <p>Every choice is a true sentence from the passage. Only one proves the idea. Find it, just like on the test.</p>
+          <button class="lgs-btn" data-guest-key="Every question, the right answer and why. Printable." data-guest-start onclick="app.showReadAloudIntro()">🚀 Let's Get Started!</button>
+        </div>
+      </div>
+      <div style="text-align:right;margin-top:10px;">
+        <span onclick="app.promptTeacherReview()" style="font-size:0.75rem;color:#767676;cursor:pointer;user-select:none;">Teacher Access</span>
+      </div>
+    </div>
+
+    <!-- 👀 TRY IT AS A STUDENT (Teacher screen, 11/5): a ?share=…&teach=<activity>.<level> link starts here — one tap
+         starts the level (the tap also lets the device speak) -->
+    <div id="teach-ready" class="teach-ready hidden">
+      <p class="teach-ready-h">🧑‍🏫 Try it as a student</p>
+      <p class="teach-ready-what" id="teach-what"></p>
+      <p class="teach-ready-note">You answer, the way a student does. ⏩ Skip the wait opens anything that is shut. Nothing is saved.</p>
+      <button type="button" class="start-btn" id="teach-start-btn" onclick="app.teachStart()">▶ Start</button>
+    </div>
+
+    <!-- STUDENT LOGIN (hidden until after directions) -->
+    <div id="student-login-panel" class="hidden">
+
+      <!-- RESUME CARD -->
+      <div id="resume-container" class="hidden">
+        <div style="background:#fff8f0;border:3px solid #e67e22;border-radius:16px;padding:24px 20px;text-align:center;margin-bottom:16px;">
+          <div style="font-size:2.5rem;margin-bottom:8px;">↩️</div>
+          <p style="margin:0 0 6px;font-weight:800;color:#a04000;font-size:1.1rem;">Welcome back!</p>
+          <p style="margin:0 0 16px;color:#555;font-size:0.9rem;">You have an unfinished session:</p>
+          <div id="resume-detail" style="font-family:'Nunito',sans-serif;font-size:1.4rem;font-weight:800;color:#e67e22;margin-bottom:20px;"></div>
+          <button class="resume-btn" onclick="app.resumeSession()" style="width:100%;font-size:1rem;padding:14px;">↩️ Resume Where I Left Off</button>
+          <div style="margin-top:14px;">
+            <button onclick="app.discardProgress()"
+              style="background:none;border:none;color:#c0392b;font-size:0.82rem;cursor:pointer;
+                     font-family:inherit;text-decoration:underline;padding:4px;">
+              🗑️ Discard &amp; start over (Teacher PIN required)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1 — SIGN IN -->
+      <div class="step-card" id="login-step-card">
+        <span class="step-label">Step 1 — Sign In</span>
+        <div class="login-box">
+          <label for="name-select">👤 Select your name:</label>
+          <select id="name-select" onchange="app.onNameSelect()">
+            <option value="">-- Choose your name --</option>
+          </select>
+
+          <div id="pin-section" class="hidden">
+            <label for="student-pin" id="pin-label">🔒 Enter your student number:</label>
+            <input type="password" id="student-pin" placeholder="Student number…"
+                   onkeydown="if(event.key==='Enter') app.attemptLogin()" autocomplete="new-password" />
+            <div id="guest-name-section" class="hidden">
+              <label for="guest-display-name">✏️ Enter your first name:</label>
+              <input type="text" id="guest-display-name" placeholder="e.g. Henry" maxlength="20"
+                     onkeydown="if(event.key==='Enter') app.attemptLogin()" />
+            </div>
+            <button class="sign-in-btn" onclick="app.attemptLogin()">✅ Sign In</button>
+          </div>
+
+          <div class="login-error" id="login-error"></div>
+        </div>
+      </div>
+
+      <!-- STEP 2 — CHOOSE A SECTION -->
+      <div id="section-select" class="hidden">
+        <div class="step-card">
+          <span class="step-label">Step 2 — Tap Continue</span>
+          <p id="loading-work-note" class="loading-work-note">⏳ Looking for your work…</p>
+          <button class="start-btn ip-continue" id="continue-btn" onclick="app.continueFlow()">▶ Continue: <span class="ip-continue-what"></span><span class="form-btn-sub">Your next level is ready.</span></button>
+          <p id="all-done-note" class="again-note hidden">🏆 You passed every level! You can do any one again.</p>
+          <!-- Your path: the strip of 7 levels (filled in by script.js) -->
+          <div id="ip-path" class="ip-path"></div>
+          <div class="ip-redo-row">
+            <button type="button" class="ip-redo-btn" id="redo-toggle" aria-expanded="false" aria-controls="redo-list" onclick="app.toggleRedo()">🔁 Do a level again</button>
+          </div>
+          <div id="redo-list" class="hidden">
+            <p class="ip-menu-note">Pick any open level to do again:</p>
+            <div id="activity-menu"></div>
+          </div>
+        </div>
+        <div style="background:#f0f4ff;border:2px solid #a9c4f5;border-radius:12px;
+                     padding:12px 16px;margin-bottom:12px;font-size:0.88rem;color:#2c3e50;line-height:1.6;">
+          📋 <strong>Rules:</strong> Tap <strong>▶ Continue</strong>. Your path shows your level.
+          Each level is <strong>one passage</strong> with six questions. Get <strong>6 out of 8</strong> right to open the next level.
+          Not yet? Next time you get a <strong>new passage</strong>. Level 7 is the test level. You can do any open level again <strong>as many times as you want</strong>.
+        </div>
+        <div style="text-align:center;margin-bottom:8px;">
+          <button class="score-btn" onclick="app.showScores()">📊 View Score History</button>
+        </div>
+        <div id="review-mode-btn" class="hidden" style="text-align:center;">
+          <button class="score-btn" style="background:var(--primary);color:white;box-shadow:0 5px 0 var(--primary-dark);" onclick="app.promptTeacherReview()">🧑‍🏫 Teacher screen</button>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /#start-screen -->
+
+  <!-- ══════════════════════════════════════════
+       READ ALOUD INTRO SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="readaloud-screen" class="hidden">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:3.5rem;margin-bottom:10px;">🔊</div>
+      <h2 class="ra-read" style="color:var(--primary);margin:0 0 8px;">Read Aloud is Available!</h2>
+      <p class="ra-read" style="color:#555;font-size:0.95rem;line-height:1.6;max-width:420px;margin:0 auto;">
+        Every question and every answer choice has its own speaker button.<br>
+        You can use it as much as you need!
+      </p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:420px;margin:0 auto 24px;">
+      <div style="background:#eaf4ff;border:2px solid #b3d4f5;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:16px;">
+        <span style="font-size:2rem;">1️⃣</span>
+        <div class="ra-read"><strong>Tap 🔊 once</strong> — the question or choice is read aloud</div>
+      </div>
+      <div style="background:#fff3e0;border:2px solid #ffd08a;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:16px;">
+        <span style="font-size:2rem;">2️⃣</span>
+        <div class="ra-read"><strong>Tap ⏹ to stop</strong> — reading stops immediately</div>
+      </div>
+      <div style="background:#e8f5e9;border:2px solid #a5d6a7;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:16px;">
+        <span style="font-size:2rem;">3️⃣</span>
+        <div class="ra-read"><strong>Tap 🔊 again</strong> — it replays from the beginning</div>
+      </div>
+    </div>
+
+    <div style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;
+                margin-bottom:14px;display:flex;align-items:center;gap:12px;
+                font-size:0.93rem;font-weight:bold;color:#6c3483;">
+      <span>📢 Please read this carefully — button unlocks in</span>
+      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
+        <div id="readaloud-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 1s linear;"></div>
+      </div>
+      <span id="readaloud-count" style="min-width:28px;text-align:right;font-size:1rem;">6</span><span>s</span>
+    </div>
+    <button id="readaloud-btn" class="ready-btn" onclick="app.showDirections()" disabled style="opacity:0.45;cursor:not-allowed;">⏳ Please wait…</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DIRECTIONS SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="directions-screen" class="hidden">
+    <h2 style="text-align:center;color:var(--primary);margin-top:0;margin-bottom:20px;">📋 How It Works</h2>
+
+    <div class="dir-section login-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">👤 Step 1 — Sign In</h3>
+      </div>
+      <p class="dir-text">Choose your name from the list, then enter your student number and tap Sign In. Guest students will also enter their first name.</p>
+    </div>
+
+    <div class="dir-section form-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">📚 Step 2 — Tap Continue</h3>
+      </div>
+      <p class="dir-text">After you sign in, tap the big Continue button. It starts your next level. There are 7 levels. Each level is one passage with six questions.</p>
+    </div>
+
+    <div class="dir-section story-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">🎧 Listen to the Lesson First</h3>
+      </div>
+      <p class="dir-text">The first time, it starts with lesson cards. Listen to each card to the end. Then the Next button opens. After the cards, you read a passage and answer questions like the ones on the test. You will not need to write.</p>
+    </div>
+
+    <div class="dir-section attempts-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">⬆️ Climb the Levels</h3>
+      </div>
+      <p class="dir-text">Get 6 out of 8 right to move on. Then tap Next. Next takes you to the next level. If you get fewer than 6, tap Try Again. You get a new passage. Each level has a harder passage and the same kinds of questions. Level 7 is the test level. Practice makes it stick!</p>
+    </div>
+
+    <div class="dir-section read-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">📖 Reading Timer</h3>
+      </div>
+      <p class="dir-text">Read the passage first. On the first question about a passage, the answers stay locked while you read. On the next questions, the answers are locked for 12 seconds. Use that time to read the question and the choices carefully.</p>
+      <span class="timer-chip chip-amber">⏱️ Read first, then answer</span>
+    </div>
+
+    <div class="dir-section soak-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">⏳ Thinking Timer</h3>
+      </div>
+      <p class="dir-text">After you confirm your answer, wait 6 seconds before moving on. Use that time to read why the answer is right. If you miss a question, tap Listen and hear why. Then the Next button opens.</p>
+      <span class="timer-chip chip-teal">⏳ 6 second pause</span>
+    </div>
+
+    <div class="dir-section timer-dir">
+      <div class="dir-row">
+        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
+        <h3 style="margin:0;">⏱ Overall Timer</h3>
+      </div>
+      <p class="dir-text">A timer runs the whole time. It is not a countdown — there is no time limit. It only tracks how long you take so your teacher can see your progress.</p>
+      <span class="timer-chip chip-green">📊 No pressure — no time limit!</span>
+    </div>
+
+    <!-- 15s instruction lock bar -->
+    <div style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;
+                margin-bottom:14px;display:flex;align-items:center;gap:12px;
+                font-size:0.93rem;font-weight:bold;color:#6c3483;">
+      <span>📜 Read all directions — button unlocks in</span>
+      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
+        <div id="instruct-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 1s linear;"></div>
+      </div>
+      <span id="instruct-count" style="min-width:28px;text-align:right;font-size:1rem;">15</span><span>s</span>
+    </div>
+    <button id="ready-btn" class="ready-btn" onclick="app.showLogin()">⏳ Read the directions above first…</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       QUIZ SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="quiz-screen" class="hidden">
+    <div id="tab-warning-banner" class="hidden" style="background:#fde8f0;border:2px solid #f48fb1;border-radius:10px;padding:8px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;font-size:0.88rem;font-weight:bold;color:#ad1457;">
+      <span>⚠️ Please stay on this page while you practice.</span>
+      <button onclick="document.getElementById('tab-warning-banner').classList.add('hidden')" style="background:none;border:none;cursor:pointer;color:#ad1457;font-size:1rem;padding:2px 6px;font-family:inherit;">✕</button>
+    </div>
+    <div id="review-mode-banner" class="hidden" style="background:#fff3cd;border:2px solid #ffc107;border-radius:10px;padding:7px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;font-weight:bold;color:#856404;">
+      <span>🔍 Teacher Review Mode — auto-answering correctly</span>
+      <button onclick="app.exitReviewMode()" style="background:none;border:1px solid #ffc107;border-radius:6px;padding:3px 10px;cursor:pointer;font-family:inherit;font-weight:bold;color:#856404;font-size:0.78rem;">✕ Exit</button>
+    </div>
+    <div class="q-badge">
+      <span class="q-badge-pill" id="progress-text">Question 1 of 34</span>
+      <span class="score-badge" id="score-text">Score: 0</span>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="streak-bar" id="streak-bar"></div>
+
+    <div class="timer-row">
+      <div class="timer-display" id="timer-display">00:00</div>
+    </div>
+
+    <div class="quiz-body">
+      <!-- LEFT: the passage, paragraphs numbered (like the SBAC test) -->
+      <aside class="story-panel" id="story-panel" aria-label="The passage"></aside>
+
+      <!-- RIGHT: the question -->
+      <div class="quiz-main">
+
+        <!-- Lesson cards: one card at a time (filled in by script.js) -->
+        <div id="learn-card" class="learn-card hidden"></div>
+
+        <!-- Reading lock bar (12s) -->
+        <div class="reading-timer-bar hidden" id="reading-timer-bar">
+          <span id="reading-label">📖 Read carefully — answers unlock in</span>
+          <div class="reading-timer-fill-wrap"><div class="reading-timer-fill" id="reading-fill"></div></div>
+          <span class="reading-timer-count" id="reading-count">12</span><span>s</span>
+        </div>
+
+        <!-- Part B: Part A, answered, above it -->
+        <div id="q-before"></div>
+
+        <div class="question-header">
+          <button class="speak-btn" id="speak-q-btn" onclick="app.speakQuestion()" title="Read question aloud">🔊</button>
+          <h2 id="question-text"></h2>
+        </div>
+
+        <!-- The sentences to click, or the paragraph the question is about -->
+        <div id="q-show"></div>
+
+        <div class="options-grid hidden" id="answers" role="radiogroup" aria-label="Answer choices"></div>
+
+        <!-- Part B waiting under Part A -->
+        <div id="q-after"></div>
+
+        <!-- 6s next soak bar -->
+        <div class="next-timer-bar hidden" id="next-timer-bar">
+          <span>⏳ Next in</span>
+          <div class="next-timer-fill-wrap"><div class="next-timer-fill" id="next-fill"></div></div>
+          <span class="reading-timer-count" id="next-count">6</span><span>s</span>
+        </div>
+
+        <div id="feedback" class="feedback-box" aria-live="polite"></div>
+
+        <div class="controls">
+          <button id="confirm-btn" class="action-btn hidden" onclick="app.confirmAnswer()">✅ That's My Answer!</button>
+          <button id="next-btn"    class="action-btn hidden" onclick="app.nextQuestion()">Next ➡️</button>
+        </div>
+
+      </div><!-- /.quiz-main -->
+    </div><!-- /.quiz-body -->
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TEACHER SCREEN (Marcos 11/5: "the new teacher access mode", Parts of Speech HQ's and the Lab's): one screen
+       instead of pop-ups — an activity, a level, then 👀 Try it / 🖥️ Slide Mode / ✅ Answer key. Any activity, any
+       level; nothing has to be passed first. Filled in by script.js.
+  ══════════════════════════════════════════ -->
+  <div id="teacher-screen" class="hidden">
+    <div class="t-bar">
+      <span class="t-title">🧑‍🏫 Teacher</span>
+      <span class="t-note">Nothing here is saved or sent.</span>
+      <button type="button" class="t-exit" id="t-exit-btn" onclick="app.exitTeacher()">✕ Exit teacher</button>
+    </div>
+    <h3 class="t-h">Activity</h3>
+    <div class="t-row" id="t-sections"></div>
+    <h3 class="t-h">Level <span class="t-h-note">the reading level of the passages; the same kinds of questions</span></h3>
+    <div class="t-row" id="t-levels"></div>
+    <div id="t-version-row" class="hidden">
+      <h3 class="t-h">Version <span class="t-h-note">a student's first try gets Version 1; a retry gets Version 2: a new passage, the same kinds of questions</span></h3>
+      <div class="t-row" id="t-versions"></div>
+    </div>
+    <p class="t-picked" id="t-picked"></p>
+    <div class="t-actions">
+      <button type="button" class="t-act" id="t-try" onclick="app.teacherTry()">👀 Try it as a student<span>You answer, like a student: the lesson cards, then this level's passage and questions. ⏩ Skip the wait opens anything that is shut. Nothing is saved.</span></button>
+      <button type="button" class="t-act" id="t-slides" data-guest-slides onclick="app.teacherSlides()">🖥️ Slide Mode<span>The lesson, big, for your desk or the board: the lesson cards (the same at every level). Never the questions.</span></button>
+      <button type="button" class="t-act" id="t-key" onclick="app.teacherKey()">✅ Answer key<span>Every question of this level with its passage, the right answer marked, and the why lines under every choice. You can print it.</span></button>
+    </div>
+  </div>
+
+  <!-- ✅ ANSWER KEY (Teacher screen): filled in by script.js (teacherKey) -->
+  <div id="key-screen" class="hidden">
+    <div class="t-bar">
+      <span class="t-title" id="key-title">✅ Answer key</span>
+      <button type="button" class="t-exit" id="key-print-btn" onclick="document.body.classList.add('key-printing'); window.print(); document.body.classList.remove('key-printing');">🖨️ Print</button>
+      <button type="button" class="t-exit" id="key-back-btn" onclick="app.openTeacher()">← Teacher screen</button>
+    </div>
+    <div id="key-body"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE MODE (Teacher screen; Marcos 10/19 on R.A.D. Practice): big slides for the board — the lesson cards only
+       (10/30: never the questions). Filled in by script.js (app.openSlides); nothing is saved or sent.
+  ══════════════════════════════════════════ -->
+  <div id="slide-screen" class="hidden">
+    <div class="sl-bar">
+      <span class="sl-title" id="sl-title">🖥️ Slide Mode</span>
+      <span class="sl-count" id="sl-count"></span>
+      <span class="sl-go">
+        <button type="button" class="sl-step" id="sl-prev" aria-label="Back one slide" onclick="app.slideGo(app._slides.at - 1)">◀</button>
+        <select id="sl-jump" aria-label="Jump to a slide" onchange="app.slideGo(Number(this.value)); this.blur();"></select>
+        <button type="button" class="sl-step" id="sl-fwd" aria-label="Forward one slide" onclick="app.slideGo(app._slides.at + 1)">▶</button>
+      </span>
+      <button type="button" class="sl-exit" onclick="app.exitSlides()">✕ Exit</button>
+    </div>
+    <div class="sl-body" id="sl-body"></div>
+    <div class="sl-nav">
+      <button type="button" class="action-btn sl-back" id="sl-back" onclick="app.slideBack()">◀ Back</button>
+      <button type="button" class="action-btn sl-next" id="sl-next" onclick="app.slideNext()">Next ▶</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       END SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="end-screen" class="hidden">
+    <h2 style="text-align:center;">🎉 Session Complete!</h2>
+    <p id="final-score-sub" style="text-align:center;color:#666;margin-bottom:0;"></p>
+    <span id="final-percent"></span>
+    <p id="final-msg" style="font-size:1.3rem;text-align:center;"></p>
+    <div id="missed-section" class="missed-list hidden">
+      <h3>📋 Questions to Review:</h3>
+      <div id="missed-items"></div>
+    </div>
+    <div class="end-btns">
+      <button class="start-btn hidden" id="next-step-btn" style="background:#8e44ad;box-shadow:0 5px 0 #6c3483;" onclick="app.goNext()">▶ Next: <span class="ip-next-what"></span><span class="form-btn-sub" id="next-sub"></span></button>
+      <button class="start-btn" id="again-btn" style="background:#27ae60;box-shadow:0 5px 0 #1e8449;" onclick="app.doAgain()"><span class="again-what">🔄 Do This Level Again</span><span class="form-btn-sub" id="again-sub">Start this one over.</span></button>
+      <button class="start-btn" onclick="app.backToMenu()">📋 Back to My Menu<span class="form-btn-sub">Pick any open level. You stay signed in.</span></button>
+    </div>
+    <p id="again-note" class="again-note hidden"></p>
+    <div style="text-align:center;margin-top:14px;">
+      <button class="signout-btn" onclick="app.restart()">🚪 Sign Out<span class="signout-sub">Only when you are all done. You will go back to the start.</span></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCOREBOARD SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="scoreboard-screen" class="hidden">
+    <h2 style="color:var(--primary);text-align:center;">📊 Score History</h2>
+    <div id="sb-lock-bar" class="hidden" style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-size:0.88rem;font-weight:bold;color:#6c3483;">
+      <span>📖 Take a moment to review your scores — buttons unlock in</span>
+      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
+        <div id="sb-lock-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 1s linear;"></div>
+      </div>
+      <span id="sb-lock-count" style="min-width:28px;text-align:right;">60</span><span>s</span>
+    </div>
+    <p id="no-scores-msg" style="text-align:center;color:#999;display:none;">No scores yet — finish a level to record your first score!</p>
+    <div id="score-list"></div>
+    <div id="clear-confirm-panel" class="hidden"
+         style="background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:16px 20px;margin:14px 0;">
+      <p style="margin:0 0 10px;font-weight:bold;color:#856404;">🔒 Enter Teacher PIN to clear all scores:</p>
+      <input type="password" id="clear-pin-input" placeholder="PIN…" maxlength="10" autocomplete="off"
+             onkeydown="if(event.key==='Enter') app.confirmClearScores()"
+             style="padding:9px 12px;border-radius:8px;border:2px solid #ccc;font-size:1rem;font-family:inherit;margin-bottom:8px;width:100%;"/>
+      <div id="clear-pin-error" style="color:#c0392b;font-weight:bold;min-height:18px;margin-bottom:8px;font-size:0.9rem;"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="action-btn" style="background:#27ae60;box-shadow:0 4px 0 #1e8449;" onclick="app.confirmClearScores()">✅ Confirm</button>
+        <button class="action-btn" style="background:#7f8c8d;box-shadow:0 4px 0 #566573;" onclick="app.cancelClearScores()">✕ Cancel</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+      <button class="action-btn" style="background:#7f8c8d;box-shadow:0 4px 0 #566573;" onclick="app.backToMenu()">📋 Back to My Menu</button>
+    </div>
+    <div id="teacher-score-btns" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+      <button class="action-btn" style="background:#c0392b;box-shadow:0 4px 0 #922b21;" onclick="app.clearScores()">🗑️ Clear History</button>
+      <button class="action-btn" style="background:#27ae60;box-shadow:0 4px 0 #1e8449;" onclick="app.printResults()">🖨️ Print Report</button>
+    </div>
+  </div>
+
+  <!-- GLOBAL PIN MODAL -->
+  <div id="pin-modal" class="hidden">
+    <div class="pin-modal-inner">
+      <h3 id="pin-modal-title" style="color:var(--primary);margin:0 0 10px;text-align:center;"></h3>
+      <p  id="pin-modal-msg"   style="text-align:center;color:#555;margin-bottom:14px;font-size:0.95rem;line-height:1.5;"></p>
+      <input type="password" id="pin-modal-input" placeholder="Teacher PIN…" maxlength="10" autocomplete="off"
+             onkeydown="if(event.key==='Enter') app.confirmPinModal()"
+             style="width:100%;padding:11px 14px;border-radius:10px;border:2px solid #ccc;
+                    font-size:1.05rem;font-family:inherit;margin-bottom:8px;" />
+      <div id="pin-modal-error"
+           style="color:#c0392b;font-weight:bold;min-height:20px;margin-bottom:10px;font-size:0.9rem;text-align:center;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="action-btn" style="background:#27ae60;box-shadow:0 4px 0 #1e8449;" onclick="app.confirmPinModal()">✅ Confirm</button>
+        <button class="action-btn" style="background:#7f8c8d;box-shadow:0 4px 0 #566573;" onclick="app.cancelPinModal()">✕ Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.container -->
+
+<!-- 👀 Try it as a student: the teacher's bar (shown only on a ?teach= link) -->
+<div id="teach-bar" class="teach-bar hidden">
+  <span class="teach-bar-what">🧑‍🏫 Trying it as a student · nothing is saved</span>
+  <span class="teach-go">
+    <button type="button" id="teach-prev" aria-label="Back one" onclick="app.teachStep(-1)">◀</button>
+    <select id="teach-jump" aria-label="Go to a lesson card or question" onchange="app.teachGo(Number(this.value)); this.blur();"></select>
+    <button type="button" id="teach-next" aria-label="Forward one" onclick="app.teachStep(1)">▶</button>
+  </span>
+  <button type="button" id="teach-skip" onclick="app.teacherSkipWait()">⏩ Skip the wait</button>
+  <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
+</div>
+
+<script src="share.js?v=9"></script>
+<!-- AVA (Marcos 12/7: "do now if load is low"): kokoro/lines.js = an Ava recording (Edge en-US-AvaNeural, -12%) of every line
+     the site says; kokoro-voice.js plays them in place of the device voice, before next-waits.js (it must hear Ava). The list =
+     site-tests find-the-proof-kokoro.spec.js (KOKORO_LIST), recorded by kokoro-voice/make_ava_kokoro.py (AVA_CAPS_AS_WORDS=1
+     AVA_KEEP_CAPS=TV,NASA; tools/ava-say.json). A line with no recording is said by the device voice. -->
+<script src="kokoro/lines.js?v=94749610"></script>
+<script src="kokoro-voice.js?v=ks1116"></script>
+<script src="next-waits.js?v=1" data-hold='#next-btn, #lc-next'></script>
+<script src="data/ftp.js?v=ftp1"></script>
+<script src="data/level-1.js?v=ftp1"></script>
+<script src="data/level-2.js?v=ftp1"></script>
+<script src="data/level-3.js?v=ftp1"></script>
+<script src="data/level-4.js?v=ftp1"></script>
+<script src="data/level-5.js?v=ftp1"></script>
+<script src="data/level-6.js?v=ftp1"></script>
+<script src="data/level-7.js?v=ftp1"></script>
+<script src="data/engine.js?v=ftp1"></script>
+<script src="spot-sync.js?v=ftp1"></script>
+<script src="script.js?v=ftp1"></script>
+</body>
+</html>

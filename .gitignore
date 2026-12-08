@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+# not served by the site: the fact notes (drafts/) and the writing checker (tools/) stay on this Mac (12/7)
+drafts/
+tools/
