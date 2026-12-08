@@ -14,7 +14,7 @@
 ═══════════════════════════════════════════════════════ */
 
 /* ── CONFIG ─────────────────────────────────────────── */
-const REVIEW_OPEN   = !!window.FTP_TEST_OPEN;   // CLOSED until Marcos's word. false = students locked out; only Teacher Access works. (site-tests open it)
+const REVIEW_OPEN   = true;      // OPENED to students 12/7/2026 (Marcos: "Open it now"). false = students locked out; only Teacher Access works.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
 const INSTRUCT_SECS = 15;
 const READ_SECS     = 12;
