@@ -1095,6 +1095,11 @@ const app = {
     });
     select.querySelectorAll('.score-btn').forEach(el => { el.style.display = 'none'; });
     applyLocks(this.studentName);
+    // A guest sees the whole list open right away: every level, none locked
+    // (Marcos 12/10: "so all sites similar to these with menus, will they all start for guests on the menu?" → "do now")
+    const note = document.querySelector('#redo-list .ip-menu-note');
+    if (note) note.textContent = 'Guests: every level is open. Tap any level to start.';
+    this.toggleRedo(true);
     this.checkResume();
   },
 
@@ -1190,7 +1195,7 @@ const app = {
     const show = open == null ? list.classList.contains('hidden') : !!open;
     list.classList.toggle('hidden', !show);
     btn.setAttribute('aria-expanded', String(show));
-    btn.textContent = show ? '✖ Hide the list' : '🔁 Do an activity again';
+    btn.textContent = show ? '✖ Hide the list' : '🔁 Do a level again';
   },
 
   // ▶ Continue: the student's next step in the class's order (see FLOW)
@@ -2756,7 +2761,7 @@ const app = {
 
   tryAgain() {
     stopConfetti();
-    this.toggleRedo(false);   // back to the path, list folded away
+    this.toggleRedo(SHARE_MODE);   // back to the path, list folded away (a guest's list stays open)
     this.timerSeconds = 0;
     this.show('start-screen');
     document.getElementById('welcome-panel').classList.add('hidden');
