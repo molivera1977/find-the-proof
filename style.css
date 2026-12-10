@@ -1246,3 +1246,12 @@ body.teach-on { padding-bottom: 64px; }
 /* the tests bold the key words ("best", "detail", "sentence", "three"): the question is regular weight so they show */
 h2#question-text { font-weight: 500; }
 h2#question-text b, .key-ask b, .ip-partB-wait b, .ip-partA b { font-weight: 800; }
+
+/* A guest's menu is ONLY the full list (Marcos 12/10: "just have the second photo for guests"): no step line,
+   no Continue, no path, no fold button. script.js _shareSignIn() adds .guest-list-only; !important so a redraw can't bring them back. */
+#section-select.guest-list-only .step-card > .step-label,
+#section-select.guest-list-only #loading-work-note,
+#section-select.guest-list-only #continue-btn,
+#section-select.guest-list-only #all-done-note,
+#section-select.guest-list-only #ip-path,
+#section-select.guest-list-only .ip-redo-row { display: none !important; }
