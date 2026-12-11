@@ -2786,10 +2786,15 @@ const app = {
     const sub = document.getElementById('again-sub');
     if (sub) sub.textContent = same ? `Get ${need} of ${total} right to move on.` : 'Start this one over.';
     let text = '';
+    // Marcos 12/11, "fix wording bugs": one activity on this site, so no "of every activity"
+    const oneActivity = Object.keys(ACTIVITIES).length === 1;
     if (reviewMode) text = '';
-    else if (!st) text = '🏆 You finished every level of every activity! Do any of them again anytime.';
+    else if (!st) text = oneActivity ? '🏆 You finished every level! Do any level again anytime.'
+      : '🏆 You finished every level of every activity! Do any of them again anytime.';
     else if (same) text = `Get ${need} of ${total} right to move on. Tap Try Again. You can do it!`;
-    else if (thisTry && this._levelJustDone(L)) text = `🎉 You finished Level ${L} of every activity! Level ${L + 1} starts now: harder passages, the same kinds of questions.`;
+    else if (thisTry && this._levelJustDone(L)) text = oneActivity
+      ? `🎉 You finished Level ${L}! Level ${L + 1} starts now: a harder passage, the same kinds of questions.`
+      : `🎉 You finished Level ${L} of every activity! Level ${L + 1} starts now: harder passages, the same kinds of questions.`;
     else if (thisTry) text = `🔓 You got ${need} or more right! Next up: ${stepLabel(st)}.`;
     else text = `Next up: ${stepLabel(st)}.`;
     note.classList.toggle('hidden', !text);
@@ -3048,6 +3053,21 @@ const GUEST_LEAVE_AVA  = ['../guest-leave', 3.69, [0, 0.0, 3, 0.146, 8, 0.373, 1
         '<button type="button" class="guest-leave-no" id="guest-leave-no" onclick="app.guestLeaveStay()">▶ No, keep going</button>' +
       '</div></div>';
   qs.insertBefore(wrap, qs.querySelector('.q-badge') || qs.firstChild);
+})();
+
+/* GUEST END SCREEN (Marcos 12/11, "fix wording bugs"): a guest never signs in, so the end screen says nothing about
+   staying signed in and has no 🚪 Sign Out (for a guest it only went back to the cover). 📋 Back to My Menu says what a
+   guest's menu is: the full list, every part open. A signed-in student's end screen is unchanged. */
+const GUEST_MENU_SUB = 'Pick any level.';
+(function guestEndScreen() {
+  if (!SHARE_MODE) return;
+  const end = document.getElementById('end-screen');
+  if (!end) return;
+  end.querySelectorAll('.signout-btn').forEach(b => {
+    const wrap = b.parentElement;
+    (wrap && wrap !== end && wrap.children.length === 1 ? wrap : b).classList.add('hidden');
+  });
+  end.querySelectorAll('button[onclick^="app.backToMenu"] .form-btn-sub').forEach(el => { el.textContent = GUEST_MENU_SUB; });
 })();
 
 if (window.SHARE_TEACHER) window.SHARE_OPEN_TEACHER = () => app.openTeacher();
