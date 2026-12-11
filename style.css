@@ -1256,6 +1256,15 @@ h2#question-text b, .key-ask b, .ip-partB-wait b, .ip-partA b { font-weight: 800
 #section-select.guest-list-only #ip-path,
 #section-select.guest-list-only .ip-redo-row { display: none !important; }
 
+/* One activity: its levels ARE the menu. script.js _shareSignIn() marks the menu .one-act and adds the heading; the box
+   goes (it only started Level 1, like the Level 1 button) and the levels are big buttons. */
+#section-select.guest-list-only .rp-menu.one-act { grid-template-columns: 1fr; }
+#section-select.guest-list-only .one-act .rp-act { display: none !important; }
+#section-select.guest-list-only .one-act .ip-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 600px) { #section-select.guest-list-only .one-act .ip-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#section-select.guest-list-only .one-act .ip-lvl { min-height: 64px; font-size: 1.25rem; border-radius: 14px; }
+.guest-pick-head { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); margin: 4px 0 2px; }
+
 /* 📋 Back to My Menu part way through — guests only (Marcos 12/10; script.js GUEST LEAVE builds it) */
 .guest-leave { margin: 0 0 10px; }
 .guest-leave-btn { background: #fff; color: #00695c; border: 2px solid #00897b; border-radius: 999px; padding: 7px 16px;

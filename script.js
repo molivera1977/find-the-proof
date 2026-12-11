@@ -694,9 +694,12 @@ function applyLocks(name) {
       chip.classList.toggle('current', !wait && n === L && !passed(name, act.key, n));
       // the ONE level button that is the student's next step pulses, with ▶ Continue (Marcos 10/22)
       chip.classList.toggle('is-next', !!st && st.section === act.key && st.level === n);
-      chip.textContent = wait ? `🔒 Level ${n}` : passed(name, act.key, n) ? `✅ Level ${n}` : `Level ${n}`;
+      // a guest's one-activity menu: the top level says it's the test (Marcos 12/11, _shareSignIn)
+      const isTest = SHARE_MODE && Object.keys(ACTIVITIES).length === 1 && n === top;
+      const label = `Level ${n}${isTest ? ' 🏁 Test' : ''}`;
+      chip.textContent = wait ? `🔒 ${label}` : passed(name, act.key, n) ? `✅ ${label}` : label;
       chip.title = wait ? (best ? `Best: ${best.score} of ${best.total} · next try: ` : '') + wait : best ? `Best: ${best.score} of ${best.total}` : 'Not tried yet';
-      chip.setAttribute('aria-label', `Level ${n}. ${chip.title}.`);
+      chip.setAttribute('aria-label', `Level ${n}${isTest ? ', the test level' : ''}. ${chip.title}.`);
     });
   });
 }
@@ -1107,6 +1110,17 @@ const app = {
     // …and ONLY the list: no step line, no Continue, no path, no fold button (style.css .guest-list-only). Marcos 12/10:
     // "wouldnt it be easier to skip the first photo and just have the second photo for guests?" → "Yes, all five"
     select.classList.add('guest-list-only');
+    // One activity: its levels ARE the menu. The box goes (it only started Level 1, like the Level 1 button), a heading
+    // says what to pick, and the top level says it's the test (applyLocks). Marcos 12/11: "Where is the menu?" → "this one too"
+    const acts = Object.values(ACTIVITIES);
+    const menu = select.querySelector('.rp-menu');
+    if (acts.length === 1 && menu && !menu.querySelector('.guest-pick-head')) {
+      menu.classList.add('one-act');
+      const head = document.createElement('div');
+      head.className = 'guest-pick-head';
+      head.textContent = `${acts[0].icon} ${acts[0].short} · pick a level`;
+      menu.querySelector('.ip-act').prepend(head);
+    }
     this.checkResume();
   },
 
