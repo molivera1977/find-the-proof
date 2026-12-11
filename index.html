@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=ftp1-glo1-gb1-gm1" />
+  <link rel="stylesheet" href="style.css?v=ftp1-glo1-gb1-gm1-howto1" />
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -54,7 +54,7 @@
       <button type="button" class="start-btn" id="teach-start-btn" onclick="app.teachStart()">▶ Start</button>
     </div>
 
-    <!-- STUDENT LOGIN (hidden until after directions) -->
+    <!-- STUDENT LOGIN (hidden until after How It Works) -->
     <div id="student-login-panel" class="hidden">
 
       <!-- RESUME CARD -->
@@ -102,6 +102,7 @@
 
       <!-- STEP 2 — CHOOSE A SECTION -->
       <div id="section-select" class="hidden">
+        <button type="button" id="howto-again" class="howto-again" onclick="app.howtoOpen()">▶ Watch How It Works<span class="howto-again-sub"> (the video)</span></button>
         <div class="step-card">
           <span class="step-label">Step 2 — Tap Continue</span>
           <p id="loading-work-note" class="loading-work-note">⏳ Looking for your work…</p>
@@ -178,78 +179,14 @@
        DIRECTIONS SCREEN
   ══════════════════════════════════════════ -->
   <div id="directions-screen" class="hidden">
-    <h2 style="text-align:center;color:var(--primary);margin-top:0;margin-bottom:20px;">📋 How It Works</h2>
-
-    <div class="dir-section login-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">👤 Step 1 — Sign In</h3>
-      </div>
-      <p class="dir-text">Choose your name from the list, then enter your student number and tap Sign In. Guest students will also enter their first name.</p>
-    </div>
-
-    <div class="dir-section form-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📚 Step 2 — Tap Continue</h3>
-      </div>
-      <p class="dir-text">After you sign in, tap the big Continue button. It starts your next level. There are 7 levels. Each level is one passage with six questions.</p>
-    </div>
-
-    <div class="dir-section story-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">🎧 Listen to the Lesson First</h3>
-      </div>
-      <p class="dir-text">The first time, it starts with lesson cards. Listen to each card to the end. Then the Next button opens. After the cards, you read a passage and answer questions like the ones on the test. You will not need to write.</p>
-    </div>
-
-    <div class="dir-section attempts-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">⬆️ Climb the Levels</h3>
-      </div>
-      <p class="dir-text">Get 6 out of 8 right to move on. Then tap Next. Next takes you to the next level. If you get fewer than 6, tap Try Again. You get a new passage. Each level has a harder passage and the same kinds of questions. Level 7 is the test level. Practice makes it stick!</p>
-    </div>
-
-    <div class="dir-section read-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📖 Reading Timer</h3>
-      </div>
-      <p class="dir-text">Read the passage first. On the first question about a passage, the answers stay locked while you read. On the next questions, the answers are locked for 12 seconds. Use that time to read the question and the choices carefully.</p>
-      <span class="timer-chip chip-amber">⏱️ Read first, then answer</span>
-    </div>
-
-    <div class="dir-section soak-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">⏳ Thinking Timer</h3>
-      </div>
-      <p class="dir-text">After you confirm your answer, wait 6 seconds before moving on. Use that time to read why the answer is right. If you miss a question, tap Listen and hear why. Then the Next button opens.</p>
-      <span class="timer-chip chip-teal">⏳ 6 second pause</span>
-    </div>
-
-    <div class="dir-section timer-dir">
-      <div class="dir-row">
-        <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">⏱ Overall Timer</h3>
-      </div>
-      <p class="dir-text">A timer runs the whole time. It is not a countdown — there is no time limit. It only tracks how long you take so your teacher can see your progress.</p>
-      <span class="timer-chip chip-green">📊 No pressure — no time limit!</span>
-    </div>
-
-    <!-- 15s instruction lock bar -->
-    <div style="background:#f3e8ff;border:2px solid #9b59b6;border-radius:10px;padding:8px 16px;
-                margin-bottom:14px;display:flex;align-items:center;gap:12px;
-                font-size:0.93rem;font-weight:bold;color:#6c3483;">
-      <span>📜 Read all directions — button unlocks in</span>
-      <div style="flex:1;height:8px;background:#e8d5f5;border-radius:4px;overflow:hidden;">
-        <div id="instruct-fill" style="height:100%;background:#9b59b6;width:100%;border-radius:4px;transition:width 1s linear;"></div>
-      </div>
-      <span id="instruct-count" style="min-width:28px;text-align:right;font-size:1rem;">15</span><span>s</span>
-    </div>
-    <button id="ready-btn" class="ready-btn" onclick="app.showLogin()">⏳ Read the directions above first…</button>
+    <h2 style="text-align:center;color:var(--primary);margin-top:0;margin-bottom:14px;">📋 How It Works</h2>
+    <!-- Marcos 12/11: "Im thinking of getting rid of the directions page in exchange for a short video. The directions get
+         ignored" → "go with it". A short video made from this site's real screens, in Ava: one for students, one for
+         guests (howto/). script.js HOW IT WORKS picks it, plays it, and opens the button when it ends; after that this
+         page is skipped and ▶ Watch How It Works on the menu plays it again. -->
+    <video id="howto-video" class="howto-video" playsinline preload="auto" controls controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+    <p id="howto-wait" class="howto-wait">▶ Watch the video to the end. Then the button opens.</p>
+    <button id="ready-btn" class="ready-btn" onclick="app.showLogin()">⏳ Watch the video first…</button>
   </div>
 
   <!-- ══════════════════════════════════════════
@@ -476,6 +413,13 @@
   <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
 </div>
 
+<!-- ▶ Watch How It Works, again (from the menu): the same video in a pop-up (script.js HOW IT WORKS) -->
+<div id="howto-modal" class="howto-modal hidden" role="dialog" aria-modal="true" aria-label="How It Works video">
+  <div class="howto-modal-box">
+    <video id="howto-replay" class="howto-video" playsinline preload="none" controls controlslist="nodownload" disablepictureinpicture></video>
+    <button type="button" id="howto-close" class="howto-close" onclick="app.howtoClose()">✕ Close the video<span class="howto-again-sub"> · back to the menu</span></button>
+  </div>
+</div>
 <script src="share.js?v=9-note1"></script>
 <!-- AVA (Marcos 12/7: "do now if load is low"): kokoro/lines.js = an Ava recording (Edge en-US-AvaNeural, -12%) of every line
      the site says; kokoro-voice.js plays them in place of the device voice, before next-waits.js (it must hear Ava). The list =
@@ -494,6 +438,6 @@
 <script src="data/level-7.js?v=ftp1"></script>
 <script src="data/engine.js?v=ftp1"></script>
 <script src="spot-sync.js?v=ftp1"></script>
-<script src="script.js?v=ftp-guestlist1210-glo1-gb1-top1-gm1-gend1"></script>
+<script src="script.js?v=ftp-guestlist1210-glo1-gb1-top1-gm1-gend1-howto1"></script>
 </body>
 </html>
