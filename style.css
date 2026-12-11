@@ -1255,3 +1255,18 @@ h2#question-text b, .key-ask b, .ip-partB-wait b, .ip-partA b { font-weight: 800
 #section-select.guest-list-only #all-done-note,
 #section-select.guest-list-only #ip-path,
 #section-select.guest-list-only .ip-redo-row { display: none !important; }
+
+/* 📋 Back to My Menu part way through — guests only (Marcos 12/10; script.js GUEST LEAVE builds it) */
+.guest-leave { margin: 0 0 10px; }
+.guest-leave-btn { background: #fff; color: #00695c; border: 2px solid #00897b; border-radius: 999px; padding: 7px 16px;
+  font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.guest-leave-btn:hover { background: #e0f2f1; }
+.guest-leave-box { margin-top: 4px; background: #fff8e1; border: 2px solid #f4c430; border-radius: 12px; padding: 12px 14px; }
+.guest-leave-say { display: flex; align-items: flex-start; gap: 8px; }
+.guest-leave-say .rp-say { margin: 4px 0 0; font-size: 1.1rem; font-weight: 700; color: #4e342e; line-height: 1.4; }
+.guest-leave-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.guest-leave-yes, .guest-leave-no { flex: 1 1 200px; min-height: 48px; border-radius: 12px; font: inherit; font-weight: 700;
+  font-size: 1.05rem; cursor: pointer; padding: 10px 14px; }
+.guest-leave-yes { background: #00897b; color: #fff; border: 2px solid #00897b; }
+.guest-leave-no { background: #fff; color: #00695c; border: 2px solid #00897b; }
+.guest-leave .hidden, .guest-leave-btn.hidden, .guest-leave-box.hidden { display: none; }

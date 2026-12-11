@@ -2689,6 +2689,25 @@ const app = {
      Marcos 10/14: the buttons say where they go. "Back to My Activities" keeps
      the student signed in; "Do This Activity Again" starts the same one (while a
      try is left); only "Sign Out" goes back to the very beginning. */
+  /* 📋 Back to My Menu part way through — a guest only (the GUEST LEAVE block near the end builds the button and box) */
+  guestLeaveAsk() {
+    document.getElementById('guest-leave-btn').classList.add('hidden');
+    document.getElementById('guest-leave-box').classList.remove('hidden');
+  },
+  guestLeaveStay() {
+    if (activeSpeakBtn && activeSpeakBtn.closest('#guest-leave-box')) stopActiveSpeech();   // only the box's own 🔊
+    document.getElementById('guest-leave-box').classList.add('hidden');
+    document.getElementById('guest-leave-btn').classList.remove('hidden');
+  },
+  guestLeaveGo() {
+    stopActiveSpeech();
+    this.guestLeaveStay();                     // the box closes, so the next activity starts without it
+    this.stopTimerEngine();
+    Object.keys(this).forEach(k => { if (/Interval$/.test(k) && this[k]) { clearInterval(this[k]); this[k] = null; } });
+    localStorage.removeItem(STORAGE_KEY);      // this try is dropped: no "Resume Where I Left Off", no Teacher PIN
+    this.backToMenu();                         // → the full list (a guest's menu)
+  },
+
   backToMenu() {
     if (!this.studentName) { this.restart(); return; }
     this.tryAgain();
@@ -2986,4 +3005,31 @@ else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();
 }, true));
 
 /* the teacher/admin guest link (share.js, Marcos 11/13): its 🧑‍🏫 Teacher / admin guest button opens the Teacher screen, no PIN */
+/* ── 📋 BACK TO MY MENU, PART WAY THROUGH (guests only) ─────────────
+   Marcos 12/10 (a picture of a guest on a lesson card): "should these guest sites have a back to menu button? I dont see
+   a back button available or any kind of navigation button" → "maybe also a reminder than they will lose their progress
+   if they head back to menu before finishing" → "Yes, add it". A guest (share link, not a teacher's 👀 Try it) sees
+   "📋 Back to My Menu" at the top of every lesson card and question — the same words as the end screen's button. It opens
+   a box on the page (no pop-up): "Go back to the menu? You will lose your answers in this activity." with its own 🔊
+   (Ava: guest-leave.webm next to the page, made like share.js's guest-note.webm), then "📋 Yes, go to the menu" (this try
+   is dropped and the full list shows) or "▶ No, keep going" (nothing changes). A signed-in student never sees it. */
+const GUEST_LEAVE_TEXT = 'Go back to the menu? You will lose your answers in this activity.';
+const GUEST_LEAVE_AVA  = ['../guest-leave', 3.69, [0, 0.0, 3, 0.146, 8, 0.373, 11, 0.472, 15, 0.572, 21, 1.431, 25, 1.658, 30, 1.829, 35, 2.042, 40, 2.184, 48, 2.667, 51, 2.766, 56, 2.922]];
+(function guestLeave() {
+  if (!SHARE_MODE || TEACH) return;
+  if (window.KOKORO_LINES && !Object.prototype.hasOwnProperty.call(window.KOKORO_LINES, GUEST_LEAVE_TEXT)) window.KOKORO_LINES[GUEST_LEAVE_TEXT] = GUEST_LEAVE_AVA;
+  const qs = document.getElementById('quiz-screen');
+  if (!qs) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'guest-leave';
+  wrap.innerHTML = '<button type="button" class="guest-leave-btn" id="guest-leave-btn" onclick="app.guestLeaveAsk()">📋 Back to My Menu</button>' +
+    '<div class="guest-leave-box hidden" id="guest-leave-box" role="group" aria-label="Go back to the menu?">' +
+      `<div class="guest-leave-say">${SPEAK_HTML}<p class="rp-say" id="guest-leave-text">${GUEST_LEAVE_TEXT}</p></div>` +
+      '<div class="guest-leave-btns">' +
+        '<button type="button" class="guest-leave-yes" id="guest-leave-yes" onclick="app.guestLeaveGo()">📋 Yes, go to the menu</button>' +
+        '<button type="button" class="guest-leave-no" id="guest-leave-no" onclick="app.guestLeaveStay()">▶ No, keep going</button>' +
+      '</div></div>';
+  qs.insertBefore(wrap, qs.querySelector('.q-badge') || qs.firstChild);
+})();
+
 if (window.SHARE_TEACHER) window.SHARE_OPEN_TEACHER = () => app.openTeacher();
