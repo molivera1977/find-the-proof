@@ -16,6 +16,10 @@
 /* ── CONFIG ─────────────────────────────────────────── */
 const REVIEW_OPEN   = true;      // OPENED to students 12/7/2026 (Marcos: "Open it now"). false = students locked out; only Teacher Access works.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
+// A refresh opens at the top of the page (Marcos 12/10, a picture of a refreshed cover cut off at the top: "when i refresh,
+// why is it starting there … im referring to the spot on the page" → "Yes, the six now"). Chrome otherwise puts a
+// refreshed page back near where it was scrolled; every screen change already starts at the top (show()).
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const INSTRUCT_SECS = 15;
 const READ_SECS     = 12;
 const NEXT_SECS     = 6;
